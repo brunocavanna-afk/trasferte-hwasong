@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trasferte Hwasong</title>
+<meta name="theme-color" content="#0a0a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trasferte">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--nero:#0a0a0c;--ant:#111115;--ant2:#16161b;--ant3:#1d1d24;--rosso:#c0272d;--rosso2:#8b1a1e;--oro:#c89b3c;--oro2:#e8c97a;--bianco:#f5f2ed;--grigio:#8a8880;--grigio2:#d6d3cc;--bordo:rgba(200,155,60,.18);--ok:#3f9b5a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--nero);color:var(--bianco);font-family:Barlow,system-ui,sans-serif;font-size:16px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.lbl,button,.tab{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.1em}
+header{position:sticky;top:0;z-index:5;background:rgba(10,10,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--bordo);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-family:"Barlow Condensed";font-weight:800;font-size:22px;letter-spacing:.12em}
+.logo b{color:var(--oro)} .logo span{color:var(--bianco)}
+.sub{font-size:12px;color:var(--grigio);letter-spacing:.12em;text-transform:uppercase;font-family:"Barlow Condensed"}
+.chip{font-family:"Barlow Condensed";font-size:12px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--bordo);color:var(--oro2);padding:4px 8px;border-radius:2px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--ant);border:1px solid var(--bordo);border-radius:4px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--oro)}
+.lbl{display:block;font-size:12px;color:var(--grigio2);margin:10px 0 5px}
+input,select,textarea{width:100%;background:var(--ant2);color:var(--bianco);border:1px solid #2a2a33;border-radius:3px;padding:11px 10px;font:inherit;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--oro)}
+textarea{min-height:60px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+button{background:var(--rosso);color:#fff;border:0;border-radius:2px;padding:12px 14px;font-weight:700;font-size:15px;cursor:pointer}
+button:active{background:var(--rosso2)}
+button.sec{background:transparent;border:1px solid var(--oro);color:var(--oro2)}
+button.ghost{background:transparent;color:var(--grigio2);border:1px solid #2a2a33}
+button.sm{padding:7px 10px;font-size:13px}
+button.full{width:100%}
+.tipi{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.tipo{background:var(--ant2);border:1px solid #2a2a33;border-radius:3px;padding:10px 6px;text-align:center;cursor:pointer;font-family:"Barlow Condensed";letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:var(--grigio2)}
+.tipo .ic{font-size:22px;display:block;margin-bottom:4px}
+.tipo.on{border-color:var(--rosso);color:#fff;background:#24141a}
+.check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px}
+.check input{width:20px;height:20px}
+.calc{margin-top:10px;padding:10px;border:1px dashed var(--bordo);border-radius:3px;color:var(--oro2);font-size:15px}
+.foto{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.foto img{width:70px;height:70px;object-fit:cover;border-radius:3px;border:1px solid var(--bordo)}
+.foto .x{position:relative}.foto .x button{position:absolute;top:-6px;right:-6px;padding:0 6px;font-size:12px;border-radius:50%}
+.voce{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #22222a}
+.voce:last-child{border-bottom:0}
+.voce .ic{font-size:20px;width:28px;text-align:center}
+.voce .t{flex:1;min-width:0}
+.voce .t b{display:block;font-weight:500}
+.voce .t small{color:var(--grigio);display:block}
+.voce .imp{font-family:"Barlow Condensed";font-weight:700;font-size:18px;white-space:nowrap}
+.gruppo{margin-top:6px}
+.gtit{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--bordo);padding:8px 0 6px;color:var(--oro2);font-family:"Barlow Condensed";letter-spacing:.08em;text-transform:uppercase}
+.badge{font-size:11px;padding:2px 6px;border-radius:2px;margin-left:6px;font-family:"Barlow Condensed";letter-spacing:.08em}
+.b-bozza{background:#333;color:#ddd}.b-inviata{background:#5a4415;color:var(--oro2)}.b-registrata{background:#1d3d27;color:#9ed8ae}
+.tot{display:flex;justify-content:space-between;font-family:"Barlow Condensed";font-size:20px;font-weight:800;letter-spacing:.06em;padding-top:10px;color:var(--oro2)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--ant);border-top:1px solid var(--bordo);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;background:none;color:var(--grigio);padding:10px 2px 9px;font-size:12px;font-weight:600;border-radius:0}
+.tab .ic{display:block;font-size:20px;margin-bottom:2px;letter-spacing:0}
+.tab.on{color:var(--oro2);box-shadow:inset 0 2px 0 var(--rosso)}
+.hide{display:none!important}
+.muted{color:var(--grigio);font-size:14px}
+.empty{text-align:center;color:var(--grigio);padding:28px 10px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--bianco);color:var(--nero);padding:10px 16px;border-radius:3px;font-weight:600;z-index:20;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btns>button{flex:1;min-width:140px}
+table.sic{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.sic th{font-family:"Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;color:var(--oro);text-align:left;border-bottom:1px solid var(--bordo);padding:6px 4px;font-weight:600}
+table.sic td{padding:6px 4px;border-bottom:1px solid #22222a;vertical-align:top}
+.r{text-align:right}
+.bm{display:inline-block;background:var(--rosso);color:#fff;text-decoration:none;font-family:"Barlow Condensed";letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:10px 14px;border-radius:2px;margin:6px 0}
+code,.code{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0;line-height:1.4}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.modal .box{background:var(--ant);border-top:2px solid var(--rosso);width:100%;max-width:760px;max-height:88vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:6px 6px 0 0}
+#print{display:none}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  header,nav,main,.toast,.modal{display:none!important}
+  #print{display:block;font-family:Barlow,Arial,sans-serif;color:#000;padding:10mm}
+  #print h1{font-family:"Barlow Condensed";color:#c0272d;letter-spacing:.08em;margin:0 0 2mm;font-size:22pt}
+  #print .h{color:#555;font-size:10pt;margin-bottom:6mm;border-bottom:1px solid #c89b3c;padding-bottom:3mm}
+  #print table{width:100%;border-collapse:collapse;font-size:10pt}
+  #print th{text-align:left;border-bottom:1.5px solid #c0272d;padding:2mm 1mm;font-family:"Barlow Condensed";letter-spacing:.06em;text-transform:uppercase}
+  #print td{border-bottom:1px solid #ddd;padding:2mm 1mm;vertical-align:top}
+  #print .firma{margin-top:16mm;display:flex;justify-content:space-between;font-size:10pt}
+  #print .ric{page-break-before:always}
+  #print .ric img{max-width:48%;max-height:120mm;margin:1%;border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="logo"><b>HWA</b><span>·SONG</span></div><div class="sub">Rimborsi spese trasferta</div></div>
+  <div class="chip" id="chipUser" onclick="go('imp')">Imposta nome</div>
+</header>
+
+<main>
+  <!-- NUOVA SPESA -->
+  <section id="v-nuova">
+    <div class="card">
+      <h2 id="titNuova">Nuova spesa</h2>
+      <span class="lbl">Tipo di spesa</span>
+      <div class="tipi" id="tipi"></div>
+
+      <div class="row">
+        <div><span class="lbl">Data</span><input type="date" id="f_data"></div>
+        <div><span class="lbl">Disciplina</span><select id="f_cdc"></select></div>
+      </div>
+      <span class="lbl">Trasferta / motivo</span>
+      <input id="f_evento" list="eventi" placeholder="Es. Dolomiti Open Schio, stage, gara regionale">
+      <datalist id="eventi"></datalist>
+
+      <div id="boxAuto">
+        <div class="row">
+          <div><span class="lbl">Partenza</span><input id="f_da" placeholder="Genova"></div>
+          <div><span class="lbl">Arrivo</span><input id="f_a" placeholder="Schio"></div>
+        </div>
+        <div class="row">
+          <div><span class="lbl">Km (solo andata)</span><input id="f_km" inputmode="decimal" placeholder="0"></div>
+          <div><span class="lbl">€ / km</span><input id="f_eurokm" inputmode="decimal"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="f_ar" checked> Andata e ritorno (km × 2)</label>
+        <span class="lbl">Veicolo / targa (facoltativo)</span>
+        <input id="f_veicolo" placeholder="Es. Lancia Delta AB123CD">
+        <div class="calc" id="calcKm">—</div>
+      </div>
+
+      <div id="boxImporto">
+        <span class="lbl">Descrizione</span>
+        <input id="f_descr" placeholder="Es. pedaggio Genova Ovest – Vicenza">
+        <span class="lbl">Importo €</span>
+        <input id="f_importo" inputmode="decimal" placeholder="0,00">
+      </div>
+
+      <span class="lbl">Ricevute / scontrini (foto)</span>
+      <input type="file" id="f_foto" accept="image/*" capture="environment" multiple>
+      <div class="foto" id="fotoPrev"></div>
+
+      <span class="lbl">Note (facoltative)</span>
+      <textarea id="f_note" placeholder="Es. pasto con 3 atleti"></textarea>
+
+      <div class="btns">
+        <button class="full" onclick="salva()">Salva spesa</button>
+        <button class="ghost hide" id="btnAnnullaMod" onclick="resetForm()">Annulla modifica</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ELENCO -->
+  <section id="v-elenco" class="hide">
+    <div class="card">
+      <div class="row">
+        <div><span class="lbl">Mese</span><input type="month" id="e_mese"></div>
+        <div id="e_collabBox"><span class="lbl">Collaboratore</span><select id="e_collab"></select></div>
+      </div>
+      <div id="elenco"></div>
+    </div>
+  </section>
+
+  <!-- INVIA -->
+  <section id="v-invia" class="hide">
+    <div class="card" id="cardInvio">
+      <h2>Invia alla segreteria</h2>
+      <p class="muted">Scegli il mese: l'app prepara un file con tutte le spese e le foto delle ricevute. Mandalo a Bruno su WhatsApp o per email.</p>
+      <span class="lbl">Mese</span><input type="month" id="i_mese">
+      <div id="i_riep" class="muted" style="margin-top:10px"></div>
+      <div class="btns">
+        <button onclick="inviaFile()">📤 Invia file</button>
+        <button class="sec" onclick="stampa(currentUserOrAll(),$('#i_mese').value)">🖨️ Nota spese PDF</button>
+      </div>
+      <p class="muted" style="margin-top:12px">Dopo l'invio le spese risultano «inviate». Puoi continuare a modificarle e reinviare: la segreteria riceve la versione aggiornata.</p>
+    </div>
+
+    <div class="card hide" id="cardSeg">
+      <h2>Segreteria · Importa</h2>
+      <p class="muted">Carica i file ricevuti dai collaboratori (.json). Puoi selezionarne più di uno insieme.</p>
+      <input type="file" id="s_import" accept=".json,application/json" multiple>
+      <div id="s_importEsito" class="muted" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card hide" id="cardSic">
+      <h2>Segreteria · Scarica su SIC</h2>
+      <div class="row">
+        <div><span class="lbl">Collaboratore</span><select id="s_collab"></select></div>
+        <div><span class="lbl">Mese</span><input type="month" id="s_mese"></div>
+      </div>
+      <span class="lbl">Disciplina (C.D.C.)</span>
+      <select id="s_cdcFiltro"><option value="*">Tutte (ogni riga col suo C.D.C.)</option></select>
+      <div id="s_tab"></div>
+      <div class="btns">
+        <button onclick="copiaSic()">📋 Copia per SIC</button>
+        <button class="sec" onclick="stampa($('#s_collab').value,$('#s_mese').value)">🖨️ Nota spese PDF</button>
+        <button class="ghost" onclick="segnaRegistrate()">✔ Segna registrate</button>
+      </div>
+      <details style="margin-top:14px">
+        <summary class="lbl" style="cursor:pointer;color:var(--oro2)">Come si caricano in SIC</summary>
+        <ol class="steps muted">
+          <li>Una volta sola, su computer: trascina il pulsante qui sotto nella barra dei Preferiti di Chrome.<br><a class="bm" id="bmLink" href="#">Hwasong → SIC</a><br>Se il trascinamento non funziona: crea un nuovo preferito e incolla come URL il codice del box sotto.</li>
+          <li>In SIC: <b>Compensi → Registra Compenso/Rimborso</b> (cloud32.it/GES/geve/compensi/create), causale <b>R200 Rimborso spese collaboratore</b>, poi <b>Inserisci</b>.</li>
+          <li>Nella scheda scegli il <b>Collaboratore</b> con i tre puntini.</li>
+          <li>Qui premi <b>Copia per SIC</b>, poi in SIC clicca il preferito <b>Hwasong → SIC</b> e incolla quando lo chiede: le righe si aggiungono da sole (causale RIM, conto, €/km, km, importo, C.D.C., attività Istituzionale).</li>
+          <li>Controlla righe e totale e premi <b>Registra</b>. Il pagamento si fa come sempre con la causale R201.</li>
+          <li>Torna qui e premi <b>Segna registrate</b>.</li>
+        </ol>
+        <textarea id="bmCode" class="code" readonly style="min-height:90px"></textarea>
+        <button class="sm sec" style="margin-top:6px" onclick="copia($('#bmCode').value,'Codice preferito copiato')">Copia codice preferito</button>
+      </details>
+    </div>
+  </section>
+
+  <!-- IMPOSTAZIONI -->
+  <section id="v-imp" class="hide">
+    <div class="card">
+      <h2>Chi sei</h2>
+      <span class="lbl">Collaboratore</span>
+      <select id="u_nome"></select>
+      <div id="u_altroBox" class="hide"><span class="lbl">Nome e cognome</span><input id="u_altro" placeholder="Cognome Nome"></div>
+      <span class="lbl">€ / km predefinito</span>
+      <input id="u_eurokm" inputmode="decimal">
+      <span class="lbl">Partenza abituale</span>
+      <input id="u_partenza" placeholder="Genova">
+      <div class="btns"><button onclick="salvaImp()">Salva</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Modalità segreteria</h2>
+      <label class="check"><input type="checkbox" id="u_seg" onchange="salvaImp(true)"> Attiva (solo per chi registra in SIC)</label>
+      <p class="muted">Attiva l'importazione dei file dei collaboratori e lo scarico in SIC.</p>
+      <div id="mapBox" class="hide">
+        <span class="lbl">Conti SIC per tipo di spesa</span>
+        <div id="mapTab"></div>
+        <button class="sm ghost" style="margin-top:8px" onclick="resetMap()">Ripristina conti predefiniti</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dati e backup</h2>
+      <p class="muted">Le spese restano salvate solo su questo telefono. Il file inviato alla segreteria fa anche da copia di sicurezza.</p>
+      <div class="btns">
+        <button class="sec" onclick="backup()">Esporta tutto</button>
+        <button class="ghost" onclick="$('#s_import').click()">Ripristina da file</button>
+      </div>
+      <p class="muted" style="margin-top:12px">📲 <b>Installa sul telefono:</b> iPhone → Safari → Condividi → «Aggiungi alla schermata Home». Android → Chrome → menu ⋮ → «Aggiungi a schermata Home».</p>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="tab on" data-v="nuova" onclick="go('nuova')"><span class="ic">＋</span>Spesa</button>
+  <button class="tab" data-v="elenco" onclick="go('elenco')"><span class="ic">☰</span>Elenco</button>
+  <button class="tab" data-v="invia" onclick="go('invia')"><span class="ic">⇪</span><span id="tabInviaLbl">Invia</span></button>
+  <button class="tab" data-v="imp" onclick="go('imp')"><span class="ic">⚙</span>Profilo</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div id="print"></div>
+
+<script>
+/* ================== CONFIG ================== */
+const COLLAB = ["Bruno Cavanna","Barbara Marchese","Adriano Giacobone","Alessandro Grossi","Aurora Titagallo","Chiara Parodi","Davide Ponzini","Elena Pastrone","Roberto Genitivo","Stefania Poggi","Veronica Monticelli","Severino Vitali","Sandro Conti"];
+const CDC = [["","— nessuno —"],["001","Taekwondo"],["002","Haidong Gumdo"],["003","Krav Maga"],["004","Acrobatica"],["005","Tai Chi Chuan"]];
+const TIPI_DEF = {
+  auto:    {ic:"🚗",label:"Auto propria", causale:"RIM01", conto:"60.04.0003", contoDescr:"60.04.0003 - Noleggio automezzi"},
+  mezzi:   {ic:"🛣️",label:"Pedaggi, treno, bus, parcheggi", causale:"RIM02", conto:"60.04.0001", contoDescr:"60.04.0001 - Biglietti mezzi di trasporto"},
+  pasti:   {ic:"🍽️",label:"Pasti", causale:"RIM03", conto:"60.04.0002", contoDescr:"60.04.0002 - Costi hotel e ristoranti"},
+  alloggio:{ic:"🛏️",label:"Pernotta­mento", causale:"RIM04", conto:"60.04.0002", contoDescr:"60.04.0002 - Costi hotel e ristoranti"},
+  altre:   {ic:"🧾",label:"Altre spese", causale:"RIM05", conto:"60.01.0003", contoDescr:"60.01.0003 - Rimborsi spese collaboratori"}
+};
+const STATI = {bozza:"Da inviare",inviata:"Inviata",registrata:"In SIC"};
+
+/* ================== UTIL ================== */
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{if(v==null||v==="")return 0;v=String(v).trim().replace(/\s/g,"");if(v.includes(","))v=v.replace(/\./g,"").replace(",",".");const n=parseFloat(v);return isNaN(n)?0:n};
+const eur=n=>n.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});
+const itn=(n,d)=>Number(n).toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const dIT=s=>s?s.split("-").reverse().join("/"):"";
+const meseIT=m=>{if(!m)return"";const[y,mm]=m.split("-");return["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"][+mm-1]+" "+y};
+const oggi=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+async function copia(t,msg){try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast(msg||"Copiato")}
+
+/* ================== STORAGE (IndexedDB + fallback) ================== */
+let DB=null, MEM={voci:[],kv:{}};
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open("hwasong-trasferte",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("voci",{keyPath:"id"});d.createObjectStore("kv")};r.onsuccess=()=>{DB=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{if(!DB){res(fn(null));return}const t=DB.transaction(store,mode),s=t.objectStore(store);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)})}
+async function allVoci(){if(!DB)return MEM.voci;return tx("voci","readonly",s=>s.getAll())}
+async function putVoce(v){if(!DB){const i=MEM.voci.findIndex(x=>x.id===v.id);i>=0?MEM.voci[i]=v:MEM.voci.push(v);return}return tx("voci","readwrite",s=>s.put(v))}
+async function delVoce(id){if(!DB){MEM.voci=MEM.voci.filter(x=>x.id!==id);return}return tx("voci","readwrite",s=>s.delete(id))}
+async function getKV(k,def){let v;if(!DB)v=MEM.kv[k];else v=await tx("kv","readonly",s=>s.get(k));if(v===undefined){try{const l=localStorage.getItem("hw_"+k);if(l)v=JSON.parse(l)}catch(_){}}return v===undefined?def:v}
+async function setKV(k,v){if(!DB)MEM.kv[k]=v;else await tx("kv","readwrite",s=>s.put(v,k));try{localStorage.setItem("hw_"+k,JSON.stringify(v))}catch(_){}}
+
+/* ================== STATO ================== */
+let CFG={nome:"",eurokm:"0,45",partenza:"Genova",seg:false,tipi:null};
+let TIPO="auto", FOTO=[], EDIT=null;
+const tipi=()=>CFG.tipi||TIPI_DEF;
+const currentUserOrAll=()=>CFG.seg?$("#s_collab")?.value||CFG.nome:CFG.nome;
+
+async function init(){
+  await openDB();
+  CFG=Object.assign(CFG,await getKV("cfg",{}));
+  // select
+  $("#f_cdc").innerHTML=CDC.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+  $("#s_cdcFiltro").innerHTML+=CDC.filter(c=>c[0]).map(([v,l])=>`<option value="${v}">${v} ${l}</option>`).join("");
+  $("#u_nome").innerHTML=`<option value="">— scegli —</option>`+COLLAB.map(n=>`<option>${n}</option>`).join("")+`<option value="__altro">Altro…</option>`;
+  $("#u_nome").onchange=()=>$("#u_altroBox").classList.toggle("hide",$("#u_nome").value!=="__altro");
+  ["#f_km","#f_eurokm","#f_ar"].forEach(s=>$(s).addEventListener("input",calcKm));
+  $("#f_ar").addEventListener("change",calcKm);
+  $("#f_foto").onchange=e=>addFoto(e.target.files);
+  $("#s_import").onchange=e=>importa(e.target.files);
+  ["#e_mese","#e_collab"].forEach(s=>$(s).onchange=renderElenco);
+  $("#i_mese").onchange=renderInvio;
+  ["#s_collab","#s_mese","#s_cdcFiltro"].forEach(s=>$(s).onchange=renderSic);
+  const m=oggi().slice(0,7);["#e_mese","#i_mese","#s_mese"].forEach(s=>$(s).value=m);
+  renderTipi();resetForm();applyCfg();
+  buildBookmarklet();
+  if(!CFG.nome&&!CFG.seg){go("imp");toast("Per iniziare scegli il tuo nome")}
+}
+
+function applyCfg(){
+  $("#chipUser").textContent=CFG.seg?"Segreteria · "+(CFG.nome||"—"):(CFG.nome||"Imposta nome");
+  if(COLLAB.includes(CFG.nome))$("#u_nome").value=CFG.nome;else if(CFG.nome){$("#u_nome").value="__altro";$("#u_altroBox").classList.remove("hide");$("#u_altro").value=CFG.nome}
+  $("#u_eurokm").value=CFG.eurokm;$("#u_partenza").value=CFG.partenza;$("#u_seg").checked=!!CFG.seg;
+  ["#cardSeg","#cardSic","#mapBox","#e_collabBox"].forEach(s=>$(s).classList.toggle("hide",!CFG.seg));
+  $("#tabInviaLbl").textContent=CFG.seg?"SIC":"Invia";
+  renderMap();
+}
+async function salvaImp(silenzioso){
+  const n=$("#u_nome").value==="__altro"?$("#u_altro").value.trim():$("#u_nome").value;
+  CFG.nome=n;CFG.eurokm=$("#u_eurokm").value||"0,45";CFG.partenza=$("#u_partenza").value;CFG.seg=$("#u_seg").checked;
+  await setKV("cfg",CFG);applyCfg();if(!EDIT){$("#f_eurokm").value=CFG.eurokm;$("#f_da").value=CFG.partenza}
+  if(!silenzioso)toast("Salvato");
+}
+function renderMap(){
+  const t=tipi();
+  $("#mapTab").innerHTML=Object.entries(t).map(([k,v])=>`<div style="margin:8px 0"><div class="muted">${v.ic} ${v.label.replace("­","")} · <code>${v.causale}</code></div><input data-k="${k}" class="mapIn" value="${esc(v.contoDescr)}"></div>`).join("");
+  document.querySelectorAll(".mapIn").forEach(i=>i.onchange=async()=>{const t2=JSON.parse(JSON.stringify(tipi()));const v=i.value.trim();t2[i.dataset.k].contoDescr=v;t2[i.dataset.k].conto=v.split(" ")[0];CFG.tipi=t2;await setKV("cfg",CFG);toast("Conto aggiornato")});
+}
+async function resetMap(){CFG.tipi=null;await setKV("cfg",CFG);renderMap();toast("Conti ripristinati")}
+
+/* ================== NAV ================== */
+function go(v){
+  document.querySelectorAll("main>section").forEach(s=>s.classList.add("hide"));$("#v-"+v).classList.remove("hide");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===v));
+  if(v==="elenco")renderElenco();if(v==="invia"){renderInvio();if(CFG.seg)renderSic()}
+  window.scrollTo(0,0);
+}
+
+/* ================== FORM ================== */
+function renderTipi(){
+  $("#tipi").innerHTML=Object.entries(tipi()).map(([k,v])=>`<div class="tipo ${k===TIPO?"on":""}" onclick="setTipo('${k}')"><span class="ic">${v.ic}</span>${v.label}</div>`).join("");
+  $("#boxAuto").classList.toggle("hide",TIPO!=="auto");
+  $("#boxImporto").classList.toggle("hide",TIPO==="auto");
+  const ph={mezzi:"Es. pedaggio Genova Ovest – Vicenza Ovest",pasti:"Es. pranzo in trasferta",alloggio:"Es. hotel 1 notte",altre:"Es. materiale per la gara"};
+  $("#f_descr").placeholder=ph[TIPO]||"";
+}
+function setTipo(k){TIPO=k;renderTipi();calcKm()}
+function kmTot(){return num($("#f_km").value)*($("#f_ar").checked?2:1)}
+function calcKm(){const k=kmTot(),e=num($("#f_eurokm").value);$("#calcKm").innerHTML=k?`${itn(k,0)} km × € ${itn(e,4)} = <b>€ ${eur(Math.round(k*e*100)/100)}</b>`:"Inserisci i km"}
+async function addFoto(files){
+  for(const f of files){try{FOTO.push(await comprimi(f))}catch(e){toast("Foto non leggibile")}}
+  $("#f_foto").value="";renderFoto();
+}
+function comprimi(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const M=1400;let w=img.width,h=img.height;if(Math.max(w,h)>M){const s=M/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);res(c.toDataURL("image/jpeg",.6))};img.onerror=rej;img.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+function renderFoto(){$("#fotoPrev").innerHTML=FOTO.map((f,i)=>`<div class="x"><img src="${f}"><button class="sm" onclick="FOTO.splice(${i},1);renderFoto()">×</button></div>`).join("")}
+function resetForm(){
+  EDIT=null;FOTO=[];renderFoto();
+  $("#f_data").value=oggi();$("#f_km").value="";$("#f_eurokm").value=CFG.eurokm;$("#f_ar").checked=true;
+  $("#f_da").value=CFG.partenza||"";$("#f_a").value="";$("#f_descr").value="";$("#f_importo").value="";$("#f_note").value="";$("#f_veicolo").value=$("#f_veicolo").value||"";
+  $("#titNuova").textContent="Nuova spesa";$("#btnAnnullaMod").classList.add("hide");
+  calcKm();aggiornaEventi();
+}
+async function aggiornaEventi(){
+  const vv=await allVoci();const last=vv.sort((a,b)=>b.created-a.created)[0];
+  const ev=[...new Set(vv.map(v=>v.evento).filter(Boolean))].slice(0,15);
+  $("#eventi").innerHTML=ev.map(e=>`<option value="${esc(e)}">`).join("");
+  if(!EDIT&&last&&!$("#f_evento").value&&(Date.now()-last.created)<36e5*12){$("#f_evento").value=last.evento;$("#f_cdc").value=last.cdc||"";$("#f_data").value=last.data}
+}
+async function salva(){
+  if(!CFG.nome){go("imp");toast("Prima scegli il tuo nome");return}
+  const t=tipi()[TIPO];
+  const v=EDIT?Object.assign({},EDIT):{id:uid(),created:Date.now(),collab:CFG.nome,stato:"bozza"};
+  Object.assign(v,{tipo:TIPO,data:$("#f_data").value,cdc:$("#f_cdc").value,evento:$("#f_evento").value.trim(),note:$("#f_note").value.trim(),foto:FOTO.slice(),updated:Date.now()});
+  if(!v.data){toast("Manca la data");return}
+  if(!v.evento){toast("Scrivi la trasferta o il motivo");$("#f_evento").focus();return}
+  if(TIPO==="auto"){
+    v.da=$("#f_da").value.trim();v.a=$("#f_a").value.trim();v.ar=$("#f_ar").checked;v.kmAndata=num($("#f_km").value);v.km=kmTot();v.eurokm=num($("#f_eurokm").value);v.veicolo=$("#f_veicolo").value.trim();
+    v.importo=Math.round(v.km*v.eurokm*100)/100;
+    if(!v.km){toast("Inserisci i km");return}
+    if(!v.a){toast("Inserisci la località di arrivo");return}
+    v.descr=`Km ${v.da||"?"}–${v.a}${v.ar?" A/R":""}`;
+  }else{
+    v.descr=$("#f_descr").value.trim()||t.label.replace("­","");v.importo=Math.round(num($("#f_importo").value)*100)/100;delete v.km;delete v.eurokm;
+    if(!v.importo){toast("Inserisci l'importo");return}
+  }
+  if(v.stato==="inviata"&&EDIT)v.stato="bozza";
+  await putVoce(v);toast(EDIT?"Spesa aggiornata":"Spesa salvata ✓");
+  const keepEv=v.evento,keepCdc=v.cdc,keepD=v.data;resetForm();$("#f_evento").value=keepEv;$("#f_cdc").value=keepCdc;$("#f_data").value=keepD;
+}
+async function modifica(id){
+  const v=(await allVoci()).find(x=>x.id===id);if(!v)return;
+  if(v.stato==="registrata"&&!confirm("Questa spesa è già registrata in SIC. Modificarla comunque?"))return;
+  EDIT=v;go("nuova");TIPO=v.tipo;renderTipi();
+  $("#f_data").value=v.data;$("#f_cdc").value=v.cdc||"";$("#f_evento").value=v.evento||"";$("#f_note").value=v.note||"";FOTO=(v.foto||[]).slice();renderFoto();
+  if(v.tipo==="auto"){$("#f_da").value=v.da||"";$("#f_a").value=v.a||"";$("#f_ar").checked=!!v.ar;$("#f_km").value=itn(v.kmAndata||v.km,0);$("#f_eurokm").value=itn(v.eurokm,4).replace(/0+$/,"").replace(/,$/,"");$("#f_veicolo").value=v.veicolo||""}
+  else{$("#f_descr").value=v.descr||"";$("#f_importo").value=eur(v.importo)}
+  calcKm();$("#titNuova").textContent="Modifica spesa";$("#btnAnnullaMod").classList.remove("hide");
+}
+async function elimina(id){if(!confirm("Eliminare questa spesa?"))return;await delVoce(id);renderElenco();toast("Eliminata")}
+
+/* ================== ELENCO ================== */
+function filtra(vv,collab,mese){return vv.filter(v=>(!collab||v.collab===collab)&&(!mese||v.data.startsWith(mese))).sort((a,b)=>a.data.localeCompare(b.data)||a.created-b.created)}
+function vocesHTML(v,azioni){
+  const t=tipi()[v.tipo]||TIPI_DEF.altre;
+  const sub=v.tipo==="auto"?`${itn(v.km,0)} km × € ${itn(v.eurokm,4)}${v.veicolo?" · "+esc(v.veicolo):""}`:"";
+  return `<div class="voce"><div class="ic">${t.ic}</div><div class="t"><b>${esc(v.descr)}<span class="badge b-${v.stato}">${STATI[v.stato]}</span></b><small>${sub}${v.foto&&v.foto.length?(sub?" · ":"")+"📎 "+v.foto.length:""}${v.note?" · "+esc(v.note):""}</small>
+  ${azioni?`<div style="margin-top:6px;display:flex;gap:6px"><button class="sm sec" onclick="modifica('${v.id}')">Modifica</button><button class="sm ghost" onclick="elimina('${v.id}')">Elimina</button></div>`:""}</div><div class="imp">€ ${eur(v.importo)}</div></div>`;
+}
+function gruppiHTML(lista,azioni){
+  if(!lista.length)return`<div class="empty">Nessuna spesa in questo periodo.</div>`;
+  const g={};lista.forEach(v=>{const k=v.data+"|"+v.evento+(CFG.seg?"|"+v.collab:"");(g[k]=g[k]||[]).push(v)});
+  let tot=0;const html=Object.entries(g).map(([k,vs])=>{const[d,ev,c]=k.split("|");const s=vs.reduce((a,v)=>a+v.importo,0);tot+=s;
+    return `<div class="gruppo"><div class="gtit"><span>${dIT(d)} · ${esc(ev)}${c&&CFG.seg?" · "+esc(c):""}</span><span>€ ${eur(s)}</span></div>${vs.map(v=>vocesHTML(v,azioni)).join("")}</div>`}).join("");
+  return html+`<div class="tot"><span>Totale</span><span>€ ${eur(tot)}</span></div>`;
+}
+async function renderElenco(){
+  const vv=await allVoci();
+  if(CFG.seg){const cs=[...new Set(vv.map(v=>v.collab))].sort();const cur=$("#e_collab").value;$("#e_collab").innerHTML=`<option value="">Tutti</option>`+cs.map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("")}
+  const collab=CFG.seg?$("#e_collab").value:CFG.nome;
+  $("#elenco").innerHTML=gruppiHTML(filtra(vv,collab,$("#e_mese").value),true);
+}
+
+/* ================== INVIO (collaboratore) ================== */
+async function renderInvio(){
+  const l=filtra(await allVoci(),CFG.nome,$("#i_mese").value);
+  const tot=l.reduce((a,v)=>a+v.importo,0),f=l.reduce((a,v)=>a+(v.foto||[]).length,0),nb=l.filter(v=>v.stato==="bozza").length;
+  $("#i_riep").innerHTML=l.length?`<b style="color:var(--oro2)">${l.length} spese · € ${eur(tot)}</b> · ${f} foto · ${nb} da inviare`:"Nessuna spesa in questo mese.";
+}
+async function inviaFile(){
+  if(!CFG.nome){go("imp");return}
+  const mese=$("#i_mese").value,l=filtra(await allVoci(),CFG.nome,mese);
+  if(!l.length){toast("Nessuna spesa nel mese");return}
+  const pack={app:"hwasong-trasferte",v:1,collab:CFG.nome,mese,inviato:new Date().toISOString(),voci:l};
+  const nomeF=`trasferte_${CFG.nome.replace(/\s+/g,"_")}_${mese}.json`;
+  const blob=new Blob([JSON.stringify(pack)],{type:"application/json"});
+  const file=new File([blob],nomeF,{type:"application/json"});
+  const tot=l.reduce((a,v)=>a+v.importo,0);
+  const testo=`Rimborso spese trasferta ${meseIT(mese)} – ${CFG.nome}: ${l.length} spese, totale € ${eur(tot)}. File allegato per la segreteria ASD Hwasong.`;
+  let ok=false;
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Trasferte Hwasong",text:testo});ok=true}}catch(e){if(e.name==="AbortError")return}
+  if(!ok){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nomeF;document.body.appendChild(a);a.click();a.remove();toast("File scaricato: allegalo su WhatsApp a Bruno")}
+  for(const v of l)if(v.stato==="bozza"){v.stato="inviata";await putVoce(v)}
+  renderInvio();
+}
+
+/* ================== SEGRETERIA ================== */
+async function importa(files){
+  let n=0,agg=0,err=[];const esist=Object.fromEntries((await allVoci()).map(v=>[v.id,v]));
+  for(const f of files){try{const p=JSON.parse(await f.text());if(p.app!=="hwasong-trasferte")throw 0;
+    for(const v of p.voci){const old=esist[v.id];if(old&&old.stato==="registrata"&&(v.updated||0)<=(old.updated||0))continue;
+      if(old&&old.stato==="registrata")v.stato="registrata";else if(v.stato==="bozza")v.stato="inviata";
+      await putVoce(v);old?agg++:n++}}catch(e){err.push(f.name)}}
+  $("#s_importEsito").innerHTML=`✓ ${n} nuove spese, ${agg} aggiornate${err.length?` · ⚠ file non validi: ${esc(err.join(", "))}`:""}`;
+  $("#s_import").value="";renderSic();toast("Importazione completata");
+}
+function righeSic(lista){
+  const t=tipi();
+  return lista.map(v=>{const m=t[v.tipo]||TIPI_DEF.altre;
+    let d=`${dIT(v.data).slice(0,5)} ${v.evento} – ${v.descr}`;if(v.tipo==="auto"&&v.veicolo)d+=` (${v.veicolo})`;
+    return{id:v.id,causale:m.causale,conto:m.conto,contoDescr:m.contoDescr,descrizione:d.slice(0,100),
+      eurokm:v.tipo==="auto"?itn(v.eurokm,4):"",km:v.tipo==="auto"?itn(v.km,2):"",importo:itn(v.importo,2),tipoatt:"I",cdc:v.cdc||""}});
+}
+async function listaSic(){
+  const l=filtra(await allVoci(),$("#s_collab").value,$("#s_mese").value);
+  const f=$("#s_cdcFiltro").value;return f==="*"?l:l.filter(v=>(v.cdc||"")===f);
+}
+async function renderSic(){
+  if(!CFG.seg)return;
+  const vv=await allVoci();const cs=[...new Set(vv.map(v=>v.collab))].sort();const cur=$("#s_collab").value;
+  $("#s_collab").innerHTML=cs.length?cs.map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join(""):`<option value="">— nessun dato —</option>`;
+  const l=await listaSic(),r=righeSic(l);
+  if(!l.length){$("#s_tab").innerHTML=`<div class="empty">Nessuna spesa per questo collaboratore e mese.</div>`;return}
+  const tot=l.reduce((a,v)=>a+v.importo,0),nreg=l.filter(v=>v.stato==="registrata").length;
+  $("#s_tab").innerHTML=`<table class="sic"><tr><th>Causale</th><th>Conto</th><th>Descrizione</th><th class="r">€/km</th><th class="r">Km</th><th class="r">Totale</th><th>CDC</th></tr>`+
+   r.map((x,i)=>`<tr style="${l[i].stato==="registrata"?"opacity:.45":""}"><td>${x.causale}</td><td>${x.conto}</td><td>${esc(x.descrizione)}</td><td class="r">${x.eurokm}</td><td class="r">${x.km}</td><td class="r">${x.importo}</td><td>${x.cdc}</td></tr>`).join("")+
+   `</table><div class="tot"><span>Totale R200</span><span>€ ${eur(tot)}</span></div>${nreg?`<p class="muted">⚠ ${nreg} righe risultano già registrate in SIC (in grigio): non verranno copiate.</p>`:""}`;
+}
+async function copiaSic(){
+  const l=(await listaSic()).filter(v=>v.stato!=="registrata");
+  if(!l.length){toast("Niente da copiare");return}
+  const p={collab:$("#s_collab").value,mese:$("#s_mese").value,nota:`RIMBORSO SPESE TRASFERTE ${meseIT($("#s_mese").value)}`,totale:itn(l.reduce((a,v)=>a+v.importo,0),2),righe:righeSic(l)};
+  copia("HWSIC1:"+JSON.stringify(p),`Copiate ${l.length} righe · € ${p.totale}. Ora in SIC clicca «Hwasong → SIC»`);
+}
+async function segnaRegistrate(){
+  const l=(await listaSic()).filter(v=>v.stato!=="registrata");if(!l.length){toast("Niente da segnare");return}
+  if(!confirm(`Segnare ${l.length} spese come registrate in SIC?`))return;
+  for(const v of l){v.stato="registrata";v.updated=Date.now();await putVoce(v)}renderSic();toast("Segnate come registrate")
+}
+async function backup(){
+  const vv=await allVoci();const blob=new Blob([JSON.stringify({app:"hwasong-trasferte",v:1,collab:CFG.nome,mese:"tutto",voci:vv})],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`trasferte_backup_${oggi()}.json`;document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ================== STAMPA NOTA SPESE ================== */
+async function stampa(collab,mese){
+  const l=filtra(await allVoci(),collab,mese);if(!l.length){toast("Nessuna spesa da stampare");return}
+  const tot=l.reduce((a,v)=>a+v.importo,0);const cdcL=Object.fromEntries(CDC);
+  const foto=l.flatMap(v=>(v.foto||[]).map(f=>({f,v})));
+  $("#print").innerHTML=`<h1>NOTA SPESE TRASFERTA</h1>
+  <div class="h">ASD Hwasong – Associazione Sportiva Dilettantistica – Genova · affiliata FITA<br><b>Collaboratore:</b> ${esc(collab)} &nbsp; · &nbsp; <b>Periodo:</b> ${meseIT(mese)}</div>
+  <table><tr><th>Data</th><th>Trasferta</th><th>Tipo</th><th>Dettaglio</th><th>Disciplina</th><th style="text-align:right">Importo €</th></tr>
+  ${l.map(v=>`<tr><td>${dIT(v.data)}</td><td>${esc(v.evento)}</td><td>${(tipi()[v.tipo]||TIPI_DEF.altre).label.replace("­","")}</td><td>${esc(v.descr)}${v.tipo==="auto"?`<br>${itn(v.km,0)} km × € ${itn(v.eurokm,4)}${v.veicolo?" – "+esc(v.veicolo):""}`:""}${v.note?"<br><i>"+esc(v.note)+"</i>":""}</td><td>${esc(cdcL[v.cdc||""]||"")}</td><td style="text-align:right">${eur(v.importo)}</td></tr>`).join("")}
+  <tr><td colspan="5" style="text-align:right"><b>TOTALE</b></td><td style="text-align:right"><b>${eur(tot)}</b></td></tr></table>
+  <p style="font-size:9pt;color:#444;margin-top:5mm">Il sottoscritto dichiara che le spese indicate sono state sostenute per lo svolgimento dell'attività sportiva dilettantistica dell'associazione e che le relative ricevute sono allegate.</p>
+  <div class="firma"><div>Data ____________________</div><div>Firma del collaboratore ______________________________</div></div>
+  ${foto.length?`<div class="ric"><h1 style="font-size:16pt">Ricevute allegate</h1>${foto.map(x=>`<img src="${x.f}" title="${esc(x.v.descr)}">`).join("")}</div>`:""}`;
+  setTimeout(()=>window.print(),300);
+}
+
+/* ================== BOOKMARKLET SIC ================== */
+function buildBookmarklet(){
+  const code=`(async()=>{try{let t=prompt('Trasferte Hwasong: incolla qui i dati copiati con «Copia per SIC»');if(!t)return;t=t.trim().replace(/^HWSIC1:/,'');const d=JSON.parse(t);let f=[...document.forms].find(x=>x.querySelector('[name=causaleriga]'));if(!f){alert('Apri prima in SIC la scheda Rimborso spese (causale R200) con il pulsante Aggiungi righe.');return}const sel=f.querySelector('[name=sociodescr]');if(sel&&!sel.value&&!confirm('Il collaboratore non risulta selezionato. Continuo lo stesso?'))return;if(!confirm('Aggiungo '+d.righe.length+' righe per '+d.collab+' – totale € '+d.totale+'. Poi controlla e premi Registra.'))return;let cur=f,act=f.getAttribute('action')||location.href,last='';for(let i=0;i<d.righe.length;i++){const r=d.righe[i],fd=new FormData(cur);const S=(k,v)=>fd.set(k,v==null?'':v);S('causaleriga',r.causale);S('codconto',r.conto);S('codcontoDescr',r.contoDescr);S('descrizione',r.descrizione);S('eurokm',r.eurokm);S('km',r.km);S('importo',r.importo);S('tipoatt',r.tipoatt||'I');S('cdc',r.cdc);S('rigatmp','');S('addriga','Aggiungi');if(i===0&&d.nota&&!fd.get('nota'))S('nota',d.nota);const res=await fetch(act,{method:'POST',body:fd,credentials:'same-origin'});if(!res.ok)throw new Error('SIC ha risposto '+res.status+' alla riga '+(i+1));last=await res.text();const doc=new DOMParser().parseFromString(last,'text/html');const nf=[...doc.forms].find(x=>x.querySelector('[name=causaleriga]'));if(!nf)throw new Error('Risposta inattesa di SIC alla riga '+(i+1)+': righe precedenti aggiunte, controlla la scheda.');cur=nf;act=nf.getAttribute('action')||act}document.open();document.write(last);document.close();setTimeout(()=>alert('Fatto: '+d.righe.length+' righe aggiunte. Controlla il totale (€ '+d.totale+') e premi Registra.'),800)}catch(e){alert('Hwasong → SIC: '+e.message)}})();`;
+  const href="javascript:"+encodeURIComponent(code);
+  $("#bmLink").href=href;$("#bmLink").onclick=e=>{e.preventDefault();toast("Trascinalo nella barra dei Preferiti")};
+  $("#bmCode").value=href;
+}
+
+init();
+</script>
+</body>
+</html>
