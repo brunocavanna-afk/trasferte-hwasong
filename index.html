@@ -9,6 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Trasferte">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -258,7 +261,18 @@ input.proposto{border-color:var(--oro);background:#1f1b12}
         <button class="sec" onclick="backup()">Esporta tutto</button>
         <button class="ghost" onclick="$('#s_import').click()">Ripristina da file</button>
       </div>
-      <p class="muted" style="margin-top:12px">📲 <b>Installa sul telefono:</b> iPhone → Safari → Condividi → «Aggiungi alla schermata Home». Android → Chrome → menu ⋮ → «Aggiungi a schermata Home».</p>
+    </div>
+
+    <div class="card" id="cardInstalla">
+      <h2>Installa l'app</h2>
+      <div id="instAndroid">
+        <p class="muted"><b style="color:var(--oro2)">Android</b> · scarica l'app e aprila: il telefono chiede di consentire l'installazione da Chrome (solo la prima volta).</p>
+        <a class="bm" href="https://github.com/brunocavanna-afk/trasferte-hwasong/releases/latest/download/TrasferteHwasong.apk">⬇ Scarica l'app Android</a>
+        <button class="sec sm hide" id="btnInstalla" style="margin-left:6px">Oppure installa da Chrome</button>
+      </div>
+      <div id="instIos">
+        <p class="muted"><b style="color:var(--oro2)">iPhone</b> · apri questa pagina con <b>Safari</b>, tocca il tasto Condividi <span style="font-size:17px">⎋</span> e poi <b>«Aggiungi alla schermata Home»</b>. Si apre a schermo intero come un'app e funziona anche senza rete.</p>
+      </div>
     </div>
   </section>
 </main>
@@ -643,6 +657,18 @@ function buildBookmarklet(){
   $("#bmLink").href=href;$("#bmLink").onclick=e=>{e.preventDefault();toast("Trascinalo nella barra dei Preferiti")};
   $("#bmCode").value=href;
 }
+
+/* ================== INSTALLAZIONE ================== */
+const inApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone||document.referrer.startsWith("android-app://");
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/.test(navigator.userAgent);
+if(inApp)$("#cardInstalla").classList.add("hide");
+else if(isIOS)$("#instAndroid").classList.add("hide");
+else if(isAndroid)$("#instIos").classList.add("hide");
+let promptInst=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptInst=e;$("#btnInstalla").classList.remove("hide")});
+$("#btnInstalla").onclick=async()=>{if(!promptInst)return;promptInst.prompt();await promptInst.userChoice;promptInst=null;$("#btnInstalla").classList.add("hide")};
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 init();
 </script>
