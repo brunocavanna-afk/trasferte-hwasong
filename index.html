@@ -77,6 +77,15 @@ code,.code{font-family:ui-monospace,Menlo,monospace;font-size:12px}
 ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0;line-height:1.4}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .modal .box{background:var(--ant);border-top:2px solid var(--rosso);width:100%;max-width:760px;max-height:88vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:6px 6px 0 0}
+button.scan{background:var(--ant2);border:1px dashed var(--oro);color:var(--oro2);padding:16px;font-size:17px}
+button.scan:active{background:#24201a}
+.ocr{margin-top:10px;padding:10px 12px;border-left:3px solid var(--oro);background:#17150f;border-radius:3px;font-size:14px;line-height:1.45}
+.ocr b{color:var(--oro2)}
+.ocr .bar{height:4px;background:#2a2a33;margin-top:8px;border-radius:2px;overflow:hidden}
+.ocr .bar i{display:block;height:100%;width:0;background:var(--rosso);transition:width .3s}
+.ocr details{margin-top:6px}.ocr summary{cursor:pointer;color:var(--grigio)}
+.ocr pre{white-space:pre-wrap;font-size:11px;color:var(--grigio2);max-height:180px;overflow:auto;margin:6px 0 0}
+input.proposto{border-color:var(--oro);background:#1f1b12}
 #print{display:none}
 @media print{
   body{background:#fff;color:#000;padding:0}
@@ -104,6 +113,10 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0;line-height:1.4
   <section id="v-nuova">
     <div class="card">
       <h2 id="titNuova">Nuova spesa</h2>
+      <button class="full scan" onclick="$('#f_scan').click()">📷 Fotografa la ricevuta</button>
+      <input type="file" id="f_scan" accept="image/*" class="hide">
+      <p class="muted" style="margin:6px 0 0;font-size:13px">L'app legge totale, data ed esercente e compila i campi da sola. Per i km in auto usa il tipo «Auto propria».</p>
+      <div id="ocrBox" class="ocr hide"></div>
       <span class="lbl">Tipo di spesa</span>
       <div class="tipi" id="tipi"></div>
 
@@ -138,7 +151,7 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0;line-height:1.4
       </div>
 
       <span class="lbl">Ricevute / scontrini (foto)</span>
-      <input type="file" id="f_foto" accept="image/*" capture="environment" multiple>
+      <input type="file" id="f_foto" accept="image/*" multiple>
       <div class="foto" id="fotoPrev"></div>
 
       <span class="lbl">Note (facoltative)</span>
@@ -312,7 +325,8 @@ async function init(){
   $("#u_nome").onchange=()=>$("#u_altroBox").classList.toggle("hide",$("#u_nome").value!=="__altro");
   ["#f_km","#f_eurokm","#f_ar"].forEach(s=>$(s).addEventListener("input",calcKm));
   $("#f_ar").addEventListener("change",calcKm);
-  $("#f_foto").onchange=e=>addFoto(e.target.files);
+  $("#f_foto").onchange=e=>{const fs=[...e.target.files];addFoto(fs);if(fs[0]&&TIPO!=="auto"&&!$("#f_importo").value)leggiRicevuta(fs[0],false)};
+  $("#f_scan").onchange=e=>{const fs=[...e.target.files];if(!fs.length)return;addFoto(fs);leggiRicevuta(fs[0],true);$("#f_scan").value=""};
   $("#s_import").onchange=e=>importa(e.target.files);
   ["#e_mese","#e_collab"].forEach(s=>$(s).onchange=renderElenco);
   $("#i_mese").onchange=renderInvio;
@@ -370,7 +384,7 @@ async function addFoto(files){
 function comprimi(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const M=1400;let w=img.width,h=img.height;if(Math.max(w,h)>M){const s=M/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);res(c.toDataURL("image/jpeg",.6))};img.onerror=rej;img.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 function renderFoto(){$("#fotoPrev").innerHTML=FOTO.map((f,i)=>`<div class="x"><img src="${f}"><button class="sm" onclick="FOTO.splice(${i},1);renderFoto()">×</button></div>`).join("")}
 function resetForm(){
-  EDIT=null;FOTO=[];renderFoto();
+  EDIT=null;FOTO=[];renderFoto();pulisciProposte();
   $("#f_data").value=oggi();$("#f_km").value="";$("#f_eurokm").value=CFG.eurokm;$("#f_ar").checked=true;
   $("#f_da").value=CFG.partenza||"";$("#f_a").value="";$("#f_descr").value="";$("#f_importo").value="";$("#f_note").value="";$("#f_veicolo").value=$("#f_veicolo").value||"";
   $("#titNuova").textContent="Nuova spesa";$("#btnAnnullaMod").classList.add("hide");
@@ -413,6 +427,105 @@ async function modifica(id){
   calcKm();$("#titNuova").textContent="Modifica spesa";$("#btnAnnullaMod").classList.remove("hide");
 }
 async function elimina(id){if(!confirm("Eliminare questa spesa?"))return;await delVoce(id);renderElenco();toast("Eliminata")}
+
+/* ================== LETTURA RICEVUTE (OCR sul telefono) ================== */
+let OCR_W=null, OCR_P=null;
+function caricaScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("rete"));document.head.appendChild(s)})}
+async function ocrWorker(){
+  if(OCR_W)return OCR_W;
+  if(!window.Tesseract)await caricaScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+  OCR_W=await Tesseract.createWorker("ita",1,{logger:m=>OCR_P&&OCR_P(m)});
+  await OCR_W.setParameters({tessedit_pageseg_mode:"4",preserve_interword_spaces:"1"});
+  return OCR_W;
+}
+// scala di grigi + contrasto: gli scontrini termici escono molto meglio
+function preparaImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const img=new Image();img.onload=()=>{
+  let w=img.naturalWidth,h=img.naturalHeight;const lato=Math.max(w,h);const s=lato>2200?2200/lato:(lato<1200?1600/lato:1);
+  w=Math.round(w*s);h=Math.round(h*s);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
+  try{const d=x.getImageData(0,0,w,h),p=d.data;let mn=255,mx=0;const g=new Uint8ClampedArray(w*h);
+    for(let i=0,j=0;i<p.length;i+=4,j++){const v=(p[i]*.299+p[i+1]*.587+p[i+2]*.114)|0;g[j]=v;if(v<mn)mn=v;if(v>mx)mx=v}
+    const k=255/Math.max(1,(mx-mn)*.85);for(let i=0,j=0;i<p.length;i+=4,j++){const v=Math.min(255,Math.max(0,(g[j]-mn)*k));p[i]=p[i+1]=p[i+2]=v}
+    x.putImageData(d,0,0)}catch(_){}
+  res(c)};img.onerror=()=>rej(new Error("foto"));img.src=u})}
+
+const KW={
+  mezzi:/AUTOSTRAD|TELEPASS|PEDAGG|CASELLO|PARCHEGG|PARKING|\bSOSTA\b|TRENITALIA|\bITALO\b|\bNTV\b|FERROVI|BIGLIETT|\bTAXI\b|TRAGHETT|METRO|\bAMT\b|\bATM\b|AUTOBUS|\bBUS\b|FLIXBUS|NAVETTA/,
+  alloggio:/HOTEL|ALBERGO|\bB\s?&\s?B\b|BED AND BREAKFAST|AFFITTACAMER|OSTELLO|PERNOTT|TASSA DI SOGGIORNO|IMPOSTA DI SOGGIORNO|RESIDENCE|AGRITURISMO.*CAMER/,
+  pasti:/RISTORANT|TRATTORI|PIZZERI|OSTERI|\bBAR\b|CAFF[EÈ]|AUTOGRILL|SARNI|MCDONALD|BURGER|COPERT|PANIN|TAVOLA CALDA|FOCACC|GELATER|\bMENU\b|SUSHI|KEBAB|PASTICC|BEVAND|ACQUA MIN|PRIMO PIATTO|SECONDO|DOLCE|ROSTICC|PIADIN|SPIEDINI/,
+  carburante:/CARBURANT|BENZIN|GASOLIO|DIESEL|\bGPL\b|\bSELF\b|ERG\b|\bQ8\b|TAMOIL|\bESSO\b|ENILIVE|\bIP\b.*STAZ|LITRI|\bLT\b/
+};
+function analizzaRicevuta(txt){
+  const righe=String(txt||"").split(/\n/).map(r=>r.replace(/\s+/g," ").trim()).filter(Boolean);
+  const U=righe.map(r=>r.toUpperCase().replace(/[‘’`]/g,"'"));
+  const tutto=U.join("\n");
+  const AM=/(\d{1,3}(?:\.\d{3})*\s?[.,]\s?\d{2})(?![\d%])/g;
+  const imp=s=>[...s.matchAll(AM)].map(m=>num(m[1].replace(/\s/g,""))).filter(n=>n>0.09&&n<5000);
+  const escl=/IVA|RESTO|SCONTO|DI CUI|SUBTOT|IMPONIBILE|ESENTE|N\.?\s?PEZZI|ARTICOL|RESIDU|PUNTI|CODICE|LOTTERIA|AUTORIZ|TERMINALE|\bTEL\b/;
+  const pri=[[/TOTALE\s*(COMPLESSIVO|EURO|DOCUMENTO|DA PAGARE)/,6],[/\bTOTALE\b|\bTOT\b|\bTOTAL\b/,5],[/IMPORTO\s*PAGATO|PAGATO|DA PAGARE|PEDAGGIO|IMPORTO|PREZZO\s*(EURO|TOTALE|€)/,4],[/PAGAMENTO\s*(ELETTRONICO|CONTANTE)|CONTANT|BANCOMAT|CARTA|\bPOS\b|VISA|MASTERCARD/,3],[/\bEURO\b|\bEUR\b|€/,1]];
+  let best=null;
+  U.forEach((r,i)=>{
+    if(escl.test(r)&&!/TOTALE\s*COMPLESSIVO/.test(r))return;
+    for(const[re,p]of pri){if(!re.test(r))continue;
+      let a=imp(r);if(!a.length&&U[i+1]&&!escl.test(U[i+1]))a=imp(U[i+1]);
+      if(a.length){const v=a[a.length-1];if(!best||p>best.p||(p===best.p&&p<5&&v>best.v))best={v,p}}
+      break}
+  });
+  if(!best||best.p<4){const tutti=U.filter(r=>!/RESTO|CONTANT|IVA|PUNTI|EUR\/L|€\/L/.test(r)).flatMap(imp);
+    if(tutti.length){const mx=Math.max(...tutti);const haTot=/\bTOTALE\b|\bTOT\b|IMPORTO|PAGATO/.test(tutto);
+      if(!best)best={v:mx,p:haTot?4:0};else if(haTot&&mx===best.v)best.p=4}}
+  // data
+  let data=null,ora=null;const DR=/(\d{1,2})\s?[\/\-.]\s?(\d{1,2})\s?[\/\-.]\s?(\d{4}|\d{2})(?!\d)/g;
+  for(const r of U){for(const m of r.matchAll(DR)){let d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=2000;if(d<1||d>31||mo<1||mo>12)continue;
+      const dt=new Date(y,mo-1,d),gg=(Date.now()-dt)/864e5;if(gg<-2||gg>400)continue;
+      data=`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const t=r.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b(?![.,]\d)/g);if(t)ora=t.map(x=>x.replace(".",":")).find(x=>!r.includes(x+"/"));break}
+    if(data)break}
+  if(!ora){const t=tutto.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);if(t)ora=t[0]}
+  // esercente: prima riga "parlante" in testa allo scontrino
+  const salta=/DOCUMENTO|COMMERCIALE|SCONTRINO|FISCALE|RICEVUTA|FATTURA|P\.?\s?IVA|PARTITA|\bC\.?F\b|COD\.?\s?FISC|\bTEL|\bFAX|\bVIA\b|V\.LE|VIALE|CORSO|PIAZZA|P\.ZZA|\bLOC\b|\bCAP\b|WWW|HTTP|@|BENVENUT|GRAZIE|VENDITA|PRESTAZIONE|DESCRIZIONE|PREZZO|CASSA|OPERATORE|\bS\.?P\.?A\b$|^\W*$/;
+  let esercente="";
+  for(const r of righe.slice(0,9)){const u=r.toUpperCase();if(salta.test(u))continue;const lett=(r.match(/[A-Za-zÀ-ú]/g)||[]).length;if(lett<4||lett/r.length<.55)continue;
+    esercente=r.replace(/[*★]+/g," ").replace(/^[^A-Za-zÀ-ú0-9]+|[^A-Za-zÀ-ú0-9.)]+$/g,"").replace(/(\s+[^\s]{1,2})+$/,"").trim().slice(0,40);break}
+  const maiusc=(esercente.match(/[A-ZÀ-Ú]/g)||[]).length/Math.max(1,(esercente.match(/[A-Za-zÀ-ú]/g)||[]).length);
+  if(maiusc>.7)esercente=esercente.toLowerCase().replace(/(^|[\s'.-])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Di|Da|Del|Della|Dei|E|Per|Snc|Srl|Sas|Spa)\b/g,w=>/^(Snc|Srl|Sas|Spa)$/.test(w)?w.toUpperCase():w.toLowerCase());
+  // tipo
+  const conta=re=>(tutto.match(new RegExp(re.source,"g"))||[]).length;
+  const sc={mezzi:conta(KW.mezzi),alloggio:conta(KW.alloggio)*1.5,pasti:conta(KW.pasti),carburante:conta(KW.carburante)};
+  let tipo=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];tipo=tipo[1]>0?tipo[0]:null;
+  // descrizione proposta
+  let descr="";const h=ora?+ora.split(":")[0]:null;
+  if(tipo==="pasti")descr=(h==null?"Pasto":h<16&&h>=11?"Pranzo":h>=18||h<4?"Cena":h<11?"Colazione":"Pasto");
+  else if(tipo==="mezzi")descr=/AUTOSTRAD|PEDAGG|CASELLO|TELEPASS/.test(tutto)?"Pedaggio autostradale":/PARCHEGG|PARKING|SOSTA/.test(tutto)?"Parcheggio":/TRENITALIA|ITALO|NTV|FERROVI|TRENO/.test(tutto)?"Biglietto treno":/TAXI/.test(tutto)?"Taxi":/TRAGHETT/.test(tutto)?"Traghetto":"Biglietto trasporto";
+  else if(tipo==="alloggio")descr="Pernottamento";
+  else if(tipo==="carburante")descr="Carburante";
+  if(esercente&&!descr.toUpperCase().split(" ").some(w=>w.length>4&&esercente.toUpperCase().includes(w)))descr=descr?descr+" – "+esercente:esercente;
+  return{importo:best?Math.round(best.v*100)/100:null,certo:best?best.p>=4:false,data,ora,esercente,tipo,descr:descr.slice(0,60),testo:righe.join("\n")};
+}
+function proponi(sel,val){const e=$(sel);e.value=val;e.classList.add("proposto");e.addEventListener("input",()=>e.classList.remove("proposto"),{once:true})}
+function pulisciProposte(){document.querySelectorAll(".proposto").forEach(e=>e.classList.remove("proposto"));$("#ocrBox").classList.add("hide");$("#ocrBox").innerHTML=""}
+async function leggiRicevuta(file,forza){
+  const box=$("#ocrBox");box.classList.remove("hide");
+  box.innerHTML=`<span id="ocrMsg">🔍 Leggo la ricevuta…</span><div class="bar"><i id="ocrBar"></i></div>`;
+  OCR_P=m=>{const b=$("#ocrBar"),t=$("#ocrMsg");if(!b)return;
+    if(m.status==="recognizing text"){t.textContent="🔍 Leggo la ricevuta…";b.style.width=Math.round(40+m.progress*60)+"%"}
+    else{t.textContent="⏳ Preparo il lettore (solo la prima volta, serve internet)…";b.style.width=Math.round((m.progress||0)*40)+"%"}};
+  try{
+    const[c,w]=await Promise.all([preparaImg(file),ocrWorker()]);
+    const{data}=await w.recognize(c);const r=analizzaRicevuta(data.text);
+    const tipoApp=r.tipo==="carburante"?"altre":r.tipo;
+    if(tipoApp&&(forza||TIPO==="auto"))setTipo(tipoApp);else if(forza&&TIPO==="auto")setTipo("altre");
+    if(r.importo&&(forza||!$("#f_importo").value))proponi("#f_importo",eur(r.importo));
+    if(r.data&&(forza||$("#f_data").value===oggi()))proponi("#f_data",r.data);
+    if(r.descr&&(forza||!$("#f_descr").value))proponi("#f_descr",r.descr);
+    const tl=tipoApp?tipi()[tipoApp].label.replace("­",""):"tipo non riconosciuto";
+    box.innerHTML=(r.importo?`Dalla ricevuta: <b>€ ${eur(r.importo)}</b>`:`⚠ Non trovo il totale: scrivilo tu.`)+
+      (r.data?` · ${dIT(r.data)}`:` · data non trovata`)+(r.esercente?` · ${esc(r.esercente)}`:"")+` · <b>${esc(tl)}</b>`+
+      `<br><span class="muted">I campi in oro sono proposti: controllali${r.importo&&!r.certo?", soprattutto l'importo":""} e correggi se serve.</span>`+
+      (r.tipo==="carburante"?`<br><span class="muted">È uno scontrino di carburante: se chiedi il rimborso a km non va aggiunto.</span>`:"")+
+      `<details><summary>Testo letto</summary><pre>${esc(r.testo)}</pre></details>`;
+  }catch(e){
+    box.innerHTML=e.message==="rete"?"⚠ Per leggere le ricevute la prima volta serve internet. La foto è comunque salvata: inserisci i dati a mano.":"⚠ Non riesco a leggere questa ricevuta. La foto è salvata: inserisci i dati a mano.";
+  }
+}
 
 /* ================== ELENCO ================== */
 function filtra(vv,collab,mese){return vv.filter(v=>(!collab||v.collab===collab)&&(!mese||v.data.startsWith(mese))).sort((a,b)=>a.data.localeCompare(b.data)||a.created-b.created)}
